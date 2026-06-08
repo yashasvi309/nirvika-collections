@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Settings - Nirvika Admin</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Work+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    
+    <!-- Styles -->
+    <link rel="stylesheet" href="css/admin.css">
+    
+    <style>
+        .settings-container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .settings-card {
+            background-color: var(--surface);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.02);
+            position: relative;
+        }
+        
+        .settings-card-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 20px;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid var(--border-color);
+        }
+        
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 600px) {
+            .form-row {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-family: inherit;
+            font-size: 14px;
+            transition: border-color 0.3s;
+            background-color: #fafafa;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background-color: #fff;
+        }
+        
+        .help-text {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-top: 5px;
+            display: block;
+        }
+        
+        .actions-footer {
+            display: flex;
+            justify-content: flex-end;
+            padding-top: 20px;
+            border-top: 1px solid var(--border-color);
+            margin-top: 10px;
+        }
+        
+        .saving-overlay {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 12px;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        
+        .saving-overlay.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+        
+        .spinner-small {
+            width: 30px;
+            height: 30px;
+            border: 3px solid rgba(0,0,0,0.1);
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div id="global-loader" class="loader-overlay">
+        <div class="spinner"></div>
+    </div>
+
+    <div class="admin-wrapper">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <div class="sidebar-brand">Nirvika Admin</div>
+            </div>
+            
+            <ul class="sidebar-menu">
+                <li class="sidebar-item"><a href="admin.html" class="sidebar-link"><span class="sidebar-icon">📊</span> Dashboard</a></li>
+                <li class="sidebar-item"><a href="analytics.html" class="sidebar-link"><span class="sidebar-icon">📈</span> Analytics</a></li>
+                <li class="sidebar-item"><a href="products.html" class="sidebar-link"><span class="sidebar-icon">🛍️</span> Products</a></li>
+                <li class="sidebar-item"><a href="orders.html" class="sidebar-link"><span class="sidebar-icon">📦</span> Orders</a></li>
+                <li class="sidebar-item"><a href="#" class="sidebar-link"><span class="sidebar-icon">👥</span> Customers</a></li>
+                <li class="sidebar-item"><a href="cms.html" class="sidebar-link"><span class="sidebar-icon">📝</span> CMS</a></li>
+                <li class="sidebar-item"><a href="settings.html" class="sidebar-link active"><span class="sidebar-icon">⚙️</span> Settings</a></li>
+            </ul>
+            
+            <div class="sidebar-footer">
+                <a href="#" id="logout-btn" class="sidebar-link" style="color: var(--danger);">
+                    <span class="sidebar-icon">🚪</span>
+                    Logout
+                </a>
+            </div>
+        </aside>
+
+        <!-- MAIN CONTENT -->
+        <main class="main-content">
+            
+            <!-- TOP NAVBAR -->
+            <header class="top-nav">
+                <div class="top-nav-left">
+                    <button id="menu-toggle" class="menu-toggle">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"></line><line x1="3" y1="6" x2="21" y2="6"></line><line x1="3" y1="18" x2="21" y2="18"></line></svg>
+                    </button>
+                    <div class="search-box">
+                        <input type="text" placeholder="Search admin...">
+                    </div>
+                </div>
+                
+                <div class="top-nav-right">
+                    <div class="admin-profile">
+                        <div class="admin-avatar">A</div>
+                        <span class="admin-name" id="admin-name">Admin</span>
+                    </div>
+                </div>
+            </header>
+
+            <!-- SETTINGS CONTENT -->
+            <div class="dashboard-container">
+                <div class="page-header">
+                    <div>
+                        <h1 class="page-title">Store Settings</h1>
+                        <p class="page-subtitle">Configure your store's core details and operational thresholds.</p>
+                    </div>
+                </div>
+
+                <div class="settings-container">
+                    
+                    <form id="settings-form">
+                        <!-- General Info -->
+                        <div class="settings-card">
+                            <div class="saving-overlay" id="overlay-settings">
+                                <div class="spinner-small"></div>
+                                <div>Saving Changes...</div>
+                            </div>
+                            
+                            <h2 class="settings-card-title">General Information</h2>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="s-storename">Store Name *</label>
+                                    <input type="text" id="s-storename" class="form-control" required placeholder="e.g. Nirvika Jewelry">
+                                </div>
+                                <div class="form-group">
+                                    <label for="s-gst">GST Number</label>
+                                    <input type="text" id="s-gst" class="form-control" placeholder="e.g. 22AAAAA0000A1Z5">
+                                    <span class="help-text">Optional. Will be printed on invoices if provided.</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group" style="grid-column: 1 / -1;">
+                                    <label for="s-whatsapp">WhatsApp Number *</label>
+                                    <input type="tel" id="s-whatsapp" class="form-control" required placeholder="e.g. +919876543210">
+                                    <span class="help-text">Include country code (e.g., +91). This number is used for WhatsApp checkout and order updates.</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Operational Settings -->
+                        <div class="settings-card">
+                            <h2 class="settings-card-title">Operational Settings</h2>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="s-currency">Currency Symbol *</label>
+                                    <input type="text" id="s-currency" class="form-control" required placeholder="e.g. ₹" value="₹">
+                                </div>
+                                <div class="form-group">
+                                    <label for="s-delivery">Flat Delivery Charges</label>
+                                    <input type="number" id="s-delivery" class="form-control" min="0" step="1" value="0">
+                                    <span class="help-text">Set 0 for free shipping.</span>
+                                </div>
+                            </div>
+                            
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="s-lowstock">Low Stock Threshold *</label>
+                                    <input type="number" id="s-lowstock" class="form-control" required min="1" step="1" value="10">
+                                    <span class="help-text">Items below this quantity will be flagged as Low Stock in the dashboard.</span>
+                                </div>
+                            </div>
+                            
+                            <div class="actions-footer">
+                                <button type="submit" id="btn-save-settings" class="btn btn-primary" style="padding: 12px 24px;">Save All Settings</button>
+                            </div>
+                        </div>
+                    </form>
+
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Scripts -->
+    <script type="module" src="js/auth.js"></script>
+    <script type="module" src="js/settings.js"></script>
+    
+    <script>
+        document.getElementById('menu-toggle').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('open');
+        });
+    </script>
+</body>
+</html>
